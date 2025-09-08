@@ -1,0 +1,108 @@
+1. dataset dimensions: 
+
+awk -F',' 'NR > 1 {print NR}' dataset.csv | wc -l
+head -1 dataset.csv | awk -F',' '{print NF}'
+
+returns: 5000 rows, 23 cols
+
+
+
+
+
+2. cutting columns:
+
+cut -d',' -f8-23- dataset.csv > dataset2.csv
+
+This cuts first 6 columns
+
+Note: might also cut "Grade" (now $9) and "Internet_Access_at_Home" (now $12) column
+
+
+
+
+
+3. inspecting columns with words:
+
+awk -F, '{print $9}' dataset2.csv | sort | uniq -c
+ 997 A
+1014 B
+ 975 C
+1011 D
+1003 F
+   1 Grade
+
+
+awk -F, '{print $11}' dataset2.csv | sort | uniq -c
+   1 Extracurricular_Activities
+2488 No
+2512 Yes
+
+
+awk -F, '{print $12}' dataset2.csv | sort | uniq -c
+   1 Internet_Access_at_Home
+2480 No
+2520 Yes
+
+
+awk -F, '{print $13}' dataset2.csv | sort | uniq -c
+1020 Bachelor's
+ 943 High School
+1000 Master's
+1025 None
+   1 Parent_Education_Level
+1012 PhD
+
+
+awk -F, '{print $14}' dataset2.csv | sort | uniq -c
+   1 Family_Income_Level
+1639 High
+1687 Low
+1674 Medium
+
+
+
+
+
+4. checking for duplicate and empty rows (MEMORIZE)
+wc -l dataset2.csv
+sort dataset2.csv | uniq | wc -l
+
+sort dataset2.csv | uniq > no_dupes.csv
+wc -l no_dupes.csv
+
+returns: both 5001 so there are no duplicates
+
+
+grep ',,' dataset2.csv | wc -l
+grep -vE ',,' dataset2.csv > clean.csv
+
+returns: 0 so no need for the 2nd cmd step, -vE finds NOT expression ',,'
+
+
+
+
+
+5. changing words to numbers
+
+$9, grade:
+awk -F',' -v OFS=',' '{if ($9 == "A") $9 = 4; else if ($9 == "B") $9 = 3; else if ($9 == "C") $9 = 2; else if ($9 == "D") $9 = 1; else if ($9 == "F") $9 = 0; print}' dataset2.csv > dataset3.csv
+
+
+$11, extracurricular:
+awk -F',' -v OFS=',' '{if ($11 == "No") $11 = 0; else if ($11 == "Yes") $11 = 1; print}' dataset3.csv > dataset4.csv
+
+
+$12, internet access:
+awk -F',' -v OFS=',' '{if ($12 == "No") $12 = 0; else if ($12 == "Yes") $12 = 1; print}' dataset4.csv > dataset5.csv
+
+
+$13, parent education:
+awk -F',' -v OFS=',' '{if ($13 == "PhD") $13 = 4; else if ($13 == "Master'\''s") $13 = 3; else if ($13 == "Bachelor'\''s") $13 = 2; else if ($13 == "High School") $13 = 1; else if ($13 == "None") $13 = 0; print}' dataset5.csv > dataset6.csv
+
+
+$14, family income level:
+awk -F',' -v OFS=',' '{if ($14 == "Low") $14 = 0; else if ($14 == "Medium") $14 = 1; else if ($14 == "High") $14 = 2; print}' dataset6.csv > clean.csv
+
+
+
+
